@@ -73,6 +73,7 @@ describe('Phase 10 — OpenAPI 3.1, Swagger UI & deployment configs', () => {
     const renderRaw = fs.readFileSync(path.join(rootDir, 'render.yaml'), 'utf8');
     expect(renderRaw).toContain('type: web');
     expect(renderRaw).toContain('plan: free');
+    expect(renderRaw).toContain('buildCommand: npm ci --include=dev && npm run prisma:generate && npm run build');
     expect(renderRaw).toContain('startCommand: npm start');
     expect(renderRaw).toContain('healthCheckPath: /health');
     expect(renderRaw).toContain('DATABASE_URL');

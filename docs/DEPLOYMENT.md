@@ -103,7 +103,7 @@ Vercel serverless functions enforce a maximum execution duration (`maxDuration: 
 2. Confirm the service configuration:
    - Service type: **Web Service** (`tomato-live-backend`)
    - Plan: **Free**
-   - Build Command: `npm ci && npm run prisma:generate && npm run build`
+   - Build Command: `npm ci --include=dev && npm run prisma:generate && npm run build`
    - Start Command: `npm start` *(runs `node scripts/start-combined.js`)*
    - Health Check Path: `/health`
 3. Fill in all secret environment variables marked `sync: false`:
