@@ -170,8 +170,18 @@ Key correctness rules:
 
 ## 10. Deployment Architecture
 
-- **Vercel (`vercel.json` + `api/index.ts`):** Hosts the stateless Express REST API. Cannot host persistent BullMQ workers and imposes execution timeouts (`maxDuration: 60`) on SSE streams.
-- **Render (`render.yaml`):** Hosts the persistent `apps/worker` background service.
+### Primary Free Deployment — Single Render Free Web Service (`render.yaml`)
+Because Render does not provide a free Background Worker tier, `npm start` executes `scripts/start-combined.js`, which runs **both** the Express API (`0.0.0.0:$PORT`) and the BullMQ background workers inside one Node.js process:
+- API starts first so Render detects the bound `PORT` and passes `/health`.
+- `startWorker()` uses a single-flight module guard to prevent duplicate worker startup.
+- Both share the single Prisma Client singleton from `@tomato-live/shared` to reduce memory footprint.
+- `SIGTERM`/`SIGINT` shuts down cleanly in order: HTTP/SSE → BullMQ workers → shared Redis & Prisma.
+
+### Optional Split Deployment (`vercel.json` + Standalone Worker)
+- **Vercel (`vercel.json` + `api/index.ts`):** Hosts the stateless Express REST API only (cannot host persistent BullMQ workers and imposes `maxDuration: 60` on SSE streams).
+- **Standalone Worker (`npm run start:worker`):** Runs `apps/worker/dist/worker.js` independently on any paid worker host.
+
+### Managed Data Stores
 - **Neon PostgreSQL:** Managed serverless PostgreSQL (supports pooled runtime URL + direct migration URL).
 - **Upstash Redis:** Managed TLS TCP Redis (`rediss://`) compatible with `ioredis` and BullMQ.
 

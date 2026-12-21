@@ -4,10 +4,24 @@ This guide covers preparing and deploying Tomato Live across **Neon PostgreSQL**
 
 ---
 
-## 1. Architecture Note: Why API & Worker Are Separate
+## 1. Architecture Options
 
+### Option A (Recommended Free Plan): Combined Render Free Web Service
+Render does **not** offer a free Background Worker tier. [render.yaml](../render.yaml) therefore runs **both** the Express API and the BullMQ dispatch/timeout/offline workers inside a single **Render Free Web Service** via `npm start` (`node scripts/start-combined.js`).
+
+- Listens on `0.0.0.0:$PORT` (uses Render's injected `PORT`).
+- Uses a single-flight guard in `startWorker()` to prevent duplicate BullMQ worker startup.
+- Shares one Prisma Client singleton across API and worker.
+- Shuts down gracefully on `SIGTERM`/`SIGINT` in order: HTTP + SSE → BullMQ workers → shared Redis & Prisma.
+- **Render Free limitations to know honestly:**
+  - Free Web Services **spin down after inactivity** (~15 min with no inbound HTTP traffic). While sleeping, the in-process BullMQ worker is paused until the next HTTP request wakes the service. Keep it awake during evaluation windows or upgrade to a paid always-on instance.
+  - Free tier provides **512 MB RAM**; running plain compiled Node.js (without `tsx`) and sharing one Prisma singleton keeps footprint low.
+
+### Option B (Optional Split): Vercel API + Dedicated Worker Host
 - **Vercel** hosts serverless HTTP functions with finite execution timeouts (`maxDuration: 60` in `vercel.json`). It **cannot** run a persistent BullMQ worker.
-- **Render** hosts the persistent `tomato-live-worker` background process (`node apps/worker/dist/worker.js`) which holds live Redis connections for `order-dispatch`, `offer-timeout`, and `rider-offline-check`.
+- A separate persistent Node.js worker host runs `npm run start:worker` (`node apps/worker/dist/worker.js`).
+
+### Managed Infrastructure (Both Options)
 - **Neon** hosts PostgreSQL.
 - **Upstash** hosts Redis over a BullMQ-compatible TCP TLS connection (`rediss://`).
 
@@ -83,17 +97,33 @@ Vercel serverless functions enforce a maximum execution duration (`maxDuration: 
 
 ---
 
-## 6. Deploying the Worker to Render
+## 6. Deploying Combined API + Worker on Render Free Web Service
 
 1. In Render, choose **New → Blueprint** and point to this repository (reads [render.yaml](../render.yaml)).
-2. Confirm the service type is **Background Worker** (`tomato-live-worker`).
-3. Fill in the secret environment variables marked `sync: false` (`DATABASE_URL`, `REDIS_URL`).
+2. Confirm the service configuration:
+   - Service type: **Web Service** (`tomato-live-backend`)
+   - Plan: **Free**
+   - Build Command: `npm ci && npm run prisma:generate && npm run build`
+   - Start Command: `npm start` *(runs `node scripts/start-combined.js`)*
+   - Health Check Path: `/health`
+3. Fill in all secret environment variables marked `sync: false`:
+   - `DATABASE_URL` (Neon pooled PostgreSQL URL)
+   - `REDIS_URL` (Upstash TCP `rediss://` URL)
+   - `JWT_SECRET` (random secret >= 32 bytes)
+   - `WEBHOOK_SECRET` (e.g. `whsec_aiopen_r2_test` during R2 evaluation)
+   - `GEMINI_API_KEY` *(optional — omit to use DB-grounded fallback)*
+   - `CORS_ORIGIN` *(optional — comma-separated origins)*
+   - Set `ENABLE_EVAL_ENDPOINTS=true` only during automated evaluation; keep `false` otherwise.
 4. Deploy and check Render logs for:
+   - `Tomato Live API server started`
    - `Starting Tomato Live background worker`
    - `Rider offline detection job started`
    - `Dispatch and offer-timeout BullMQ workers started`
+   - `Combined Tomato Live API + BullMQ worker service is ready`
 
-Render automatically restarts the worker process if it exits unexpectedly; graceful `SIGINT`/`SIGTERM` handlers close BullMQ workers, Redis connections, and Prisma cleanly during redeploys.
+On redeploys or shutdowns, Render sends `SIGTERM`; `scripts/start-combined.js` drains HTTP/SSE, closes BullMQ workers, and disconnects Redis and Prisma cleanly within a 25s safety timeout.
+
+*(If you later upgrade to a dedicated worker host, `npm run start:api` and `npm run start:worker` remain available to run the API and worker independently.)*
 
 ---
 

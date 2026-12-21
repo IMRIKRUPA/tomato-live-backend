@@ -71,12 +71,17 @@ describe('Phase 10 — OpenAPI 3.1, Swagger UI & deployment configs', () => {
     expect(fs.existsSync(path.join(rootDir, 'api/index.ts'))).toBe(true);
 
     const renderRaw = fs.readFileSync(path.join(rootDir, 'render.yaml'), 'utf8');
-    expect(renderRaw).toContain('type: worker');
-    expect(renderRaw).toContain('node apps/worker/dist/worker.js');
+    expect(renderRaw).toContain('type: web');
+    expect(renderRaw).toContain('plan: free');
+    expect(renderRaw).toContain('startCommand: npm start');
+    expect(renderRaw).toContain('healthCheckPath: /health');
     expect(renderRaw).toContain('DATABASE_URL');
     expect(renderRaw).toContain('REDIS_URL');
+    expect(renderRaw).toContain('JWT_SECRET');
+    expect(renderRaw).toContain('WEBHOOK_SECRET');
     expect(renderRaw).not.toContain('whsec_aiopen_r2_test');
     expect(renderRaw).not.toContain('postgresql://');
     expect(renderRaw).not.toContain('rediss://');
+    expect(fs.existsSync(path.join(rootDir, 'scripts/start-combined.js'))).toBe(true);
   });
 });

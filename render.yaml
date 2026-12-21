@@ -1,12 +1,13 @@
 services:
-  - type: worker
-    name: tomato-live-worker
+  - type: web
+    name: tomato-live-backend
     runtime: node
-    plan: starter
+    plan: free
     region: singapore
     autoDeploy: true
-    buildCommand: npm ci && npm run prisma:generate && npm run build --workspace=@tomato-live/shared && npm run build --workspace=@tomato-live/worker
-    startCommand: node apps/worker/dist/worker.js
+    buildCommand: npm ci && npm run prisma:generate && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
@@ -14,6 +15,20 @@ services:
         sync: false
       - key: REDIS_URL
         sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: WEBHOOK_TOLERANCE_SECONDS
+        value: "300"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: ENABLE_EVAL_ENDPOINTS
+        value: "false"
       - key: DISPATCH_RADIUS_KM
         value: "5"
       - key: OFFER_TIMEOUT_SECONDS
@@ -22,5 +37,9 @@ services:
         value: "60"
       - key: AVERAGE_RIDER_SPEED_KMH
         value: "20"
+      - key: SSE_HEARTBEAT_SECONDS
+        value: "15"
+      - key: CORS_ORIGIN
+        sync: false
       - key: LOG_LEVEL
         value: info

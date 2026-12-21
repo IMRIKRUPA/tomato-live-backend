@@ -58,6 +58,10 @@ export async function startRiderOfflineJob(): Promise<RiderOfflineJobHandle> {
     );
   });
 
+  worker.on('error', (err) => {
+    logger.error({ err, queue: QUEUE_NAMES.RIDER_OFFLINE }, 'Rider offline worker error');
+  });
+
   logger.info(
     {
       queue: QUEUE_NAMES.RIDER_OFFLINE,
@@ -74,9 +78,9 @@ export async function startRiderOfflineJob(): Promise<RiderOfflineJobHandle> {
       await worker.close();
       await queue.close();
       await Promise.all([
-        workerConnection.quit(),
-        queueConnection.quit(),
-        geoConnection.quit(),
+        workerConnection.quit().catch(() => workerConnection.disconnect()),
+        queueConnection.quit().catch(() => queueConnection.disconnect()),
+        geoConnection.quit().catch(() => geoConnection.disconnect()),
       ]);
     },
   };

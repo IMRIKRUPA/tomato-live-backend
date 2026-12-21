@@ -97,8 +97,9 @@ Production-style built start commands:
 
 ```bash
 npm run build
-npm run start:api
-npm run start:worker
+npm start            # Combined API + BullMQ worker (Render Free Web Service mode)
+npm run start:api    # Standalone API server only
+npm run start:worker # Standalone BullMQ background worker only
 ```
 
 Infrastructure & database helpers (all verified against `package.json`):
@@ -221,8 +222,8 @@ Details: [docs/AI_SUPPORT.md](docs/AI_SUPPORT.md).
 
 ## Deployment
 
-- **API:** Vercel serverless config in [vercel.json](vercel.json) + [api/index.ts](api/index.ts).
-- **Worker:** Render Background Worker config in [render.yaml](render.yaml).
+- **Render Free Web Service (Recommended Free Option):** [render.yaml](render.yaml) runs **both** the Express API (listening on `0.0.0.0:$PORT`) and the BullMQ background workers inside one Node.js process via `npm start` (`node scripts/start-combined.js`).
+- **Optional Split Deployment:** Vercel serverless config in [vercel.json](vercel.json) + [api/index.ts](api/index.ts) (for API only; pair with a persistent worker host).
 - **Database & Redis:** Neon PostgreSQL + Upstash Redis (TCP `rediss://` URL).
 - Full step-by-step guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

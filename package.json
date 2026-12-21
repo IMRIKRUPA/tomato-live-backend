@@ -16,6 +16,8 @@
     "typecheck": "tsc -b --pretty false",
     "dev:api": "npm run dev --workspace=@tomato-live/api",
     "dev:worker": "npm run dev --workspace=@tomato-live/worker",
+    "start": "node scripts/start-combined.js",
+    "start:combined": "node scripts/start-combined.js",
     "start:api": "npm run start --workspace=@tomato-live/api",
     "start:worker": "npm run start --workspace=@tomato-live/worker",
     "prisma:generate": "prisma generate",

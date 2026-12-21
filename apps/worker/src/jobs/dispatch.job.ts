@@ -113,11 +113,19 @@ export async function startDispatchJobs(): Promise<DispatchJobsHandle> {
     );
   });
 
+  dispatchWorker.on('error', (err) => {
+    logger.error({ err, queue: QUEUE_NAMES.DISPATCH }, 'Order dispatch worker error');
+  });
+
   timeoutWorker.on('failed', (job, err) => {
     logger.error(
       { err, jobId: job?.id, offerId: job?.data?.offerId, queue: QUEUE_NAMES.OFFER_TIMEOUT },
       'Offer timeout job failed',
     );
+  });
+
+  timeoutWorker.on('error', (err) => {
+    logger.error({ err, queue: QUEUE_NAMES.OFFER_TIMEOUT }, 'Offer timeout worker error');
   });
 
   logger.info(
@@ -139,10 +147,10 @@ export async function startDispatchJobs(): Promise<DispatchJobsHandle> {
       await Promise.all([dispatchWorker.close(), timeoutWorker.close()]);
       await Promise.all([dispatchQueue.close(), timeoutQueue.close()]);
       await Promise.all([
-        dispatchWorkerConn.quit(),
-        timeoutWorkerConn.quit(),
-        queueConn.quit(),
-        geoConn.quit(),
+        dispatchWorkerConn.quit().catch(() => dispatchWorkerConn.disconnect()),
+        timeoutWorkerConn.quit().catch(() => timeoutWorkerConn.disconnect()),
+        queueConn.quit().catch(() => queueConn.disconnect()),
+        geoConn.quit().catch(() => geoConn.disconnect()),
       ]);
     },
   };
