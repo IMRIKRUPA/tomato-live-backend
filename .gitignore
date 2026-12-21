@@ -25,3 +25,4 @@ tmp/
 *.tmp
 *.swp
 *.swo
+.neon
