@@ -1,0 +1,26 @@
+services:
+  - type: worker
+    name: tomato-live-worker
+    runtime: node
+    plan: starter
+    region: singapore
+    autoDeploy: true
+    buildCommand: npm ci && npm run prisma:generate && npm run build --workspace=@tomato-live/shared && npm run build --workspace=@tomato-live/worker
+    startCommand: node apps/worker/dist/worker.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: DISPATCH_RADIUS_KM
+        value: "5"
+      - key: OFFER_TIMEOUT_SECONDS
+        value: "30"
+      - key: RIDER_OFFLINE_SECONDS
+        value: "60"
+      - key: AVERAGE_RIDER_SPEED_KMH
+        value: "20"
+      - key: LOG_LEVEL
+        value: info

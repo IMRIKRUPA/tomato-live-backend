@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Testing & coverage
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS & editor temporary files
+.DS_Store
+Thumbs.db
+tmp/
+*.tmp
+*.swp
+*.swo

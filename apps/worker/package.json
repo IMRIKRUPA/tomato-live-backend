@@ -1,0 +1,20 @@
+{
+  "name": "@tomato-live/worker",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/worker.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/worker.ts",
+    "start": "node dist/worker.js",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "@tomato-live/shared": "0.1.0",
+    "bullmq": "^5.34.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  }
+}

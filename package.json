@@ -1,0 +1,43 @@
+{
+  "name": "tomato-live-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tomato Live — Order Dispatch and Live Tracking Backend",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "npm run build --workspace=@tomato-live/shared && npm run build --workspace=@tomato-live/api && npm run build --workspace=@tomato-live/worker",
+    "typecheck": "tsc -b --pretty false",
+    "dev:api": "npm run dev --workspace=@tomato-live/api",
+    "dev:worker": "npm run dev --workspace=@tomato-live/worker",
+    "start:api": "npm run start --workspace=@tomato-live/api",
+    "start:worker": "npm run start --workspace=@tomato-live/worker",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:studio": "prisma studio",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:stress": "vitest run --config vitest.stress.config.ts",
+    "simulate": "tsx scripts/simulate.ts",
+    "clean": "rm -rf packages/*/dist apps/*/dist coverage *.tsbuildinfo packages/*/*.tsbuildinfo apps/*/*.tsbuildinfo",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "infra:logs": "docker compose logs -f"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/supertest": "^6.0.2",
+    "prisma": "^6.1.0",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
